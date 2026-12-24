@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Live Passing Counter</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1c293b;--muted:#a9b6c8;--green:#168653;--red:#b83e48;--line:#34445b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:14px 14px 28px}
+header{text-align:center;padding:8px 0 14px}h1{font-size:23px;margin:0 0 4px;letter-spacing:.3px}.sub{color:var(--muted);font-size:13px}
+.match{display:flex;gap:8px;margin:0 0 12px}.match input{width:100%;min-width:0;background:var(--panel);color:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:12px;min-width:0}
+.team h2{text-align:center;margin:0 0 5px;font-size:18px;letter-spacing:1px}
+.total{text-align:center;font-size:34px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.small{text-align:center;color:var(--muted);font-size:12px;margin:3px 0 10px}
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.count{background:#121d2d;border-radius:10px;text-align:center;padding:8px 3px}
+.count strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}.count span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+button{border:0;color:#fff;font-weight:750;border-radius:12px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.975);filter:brightness(1.15)}
+.tap{width:100%;min-height:104px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:7px 0}
+.tap .symbol{font-size:27px;line-height:1}.success{background:var(--green)}.failed{background:var(--red)}
+.accuracy{text-align:center;margin-top:8px;padding:9px 5px;background:#121d2d;border-radius:10px;font-size:13px;color:#dce6f3}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.secondary{background:#34445b;min-height:47px;font-size:14px}.danger-outline{background:#40242b}
+.report{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.report h3{margin:0 0 10px;font-size:16px}.reportrow{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.reportrow:last-of-type{border:0}.reportrow b{font-size:18px}
+.copy{width:100%;background:#2563a6;min-height:48px;font-size:15px;margin-top:10px}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 2px;text-align:center}
+@media(max-width:370px){main{padding:10px}.team{padding:9px}.tap{min-height:90px;font-size:14px}.total{font-size:29px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>LIVE PASSING COUNTER</h1><div class="sub">Rekod hantaran secara langsung · Home & Away</div></header>
+<div class="match"><input id="matchName" aria-label="Nama perlawanan" placeholder="Nama perlawanan (pilihan)"></div>
+<section class="teams">
+ <article class="team">
+  <h2>HOME</h2><div class="total" id="homeTotal">0</div><div class="small">JUMLAH PASS</div>
+  <div class="counts"><div class="count"><strong id="homeS">0</strong><span>Successful</span></div><div class="count"><strong id="homeF">0</strong><span>Unsuccessful</span></div></div>
+  <button class="tap success" data-team="home" data-ok="1"><span class="symbol">✓</span>SUCCESS</button>
+  <button class="tap failed" data-team="home" data-ok="0"><span class="symbol">×</span>FAILED</button>
+  <div class="accuracy">Accuracy <b id="homeA">0.0%</b></div>
+ </article>
+ <article class="team">
+  <h2>AWAY</h2><div class="total" id="awayTotal">0</div><div class="small">JUMLAH PASS</div>
+  <div class="counts"><div class="count"><strong id="awayS">0</strong><span>Successful</span></div><div class="count"><strong id="awayF">0</strong><span>Unsuccessful</span></div></div>
+  <button class="tap success" data-team="away" data-ok="1"><span class="symbol">✓</span>SUCCESS</button>
+  <button class="tap failed" data-team="away" data-ok="0"><span class="symbol">×</span>FAILED</button>
+  <div class="accuracy">Accuracy <b id="awayA">0.0%</b></div>
+ </article>
+</section>
+<div class="actions">
+ <button class="secondary" id="undo">↶ UNDO TERAKHIR</button>
+ <button class="secondary danger-outline" id="reset">RESET MATCH</button>
+</div>
+<section class="report">
+ <h3>RINGKASAN UNTUK MEDIA TEAM</h3>
+ <div class="reportrow"><span>HOME</span><b id="homeReport">0/0</b></div>
+ <div class="reportrow"><span>AWAY</span><b id="awayReport">0/0</b></div>
+ <button class="copy" id="copy">SALIN LAPORAN</button>
+</section>
+<p class="note">Rekod disimpan pada peranti ini secara automatik. “Successful / Total Passes”. Accuracy = Successful ÷ Total × 100. Pastikan setiap hantaran dikira sekali sahaja.</p>
+</main>
+<script>
+const state={events:[],matchName:""};
+const $=id=>document.getElementById(id);
+function counts(team){let s=0,f=0;for(const e of state.events)if(e.team===team){e.ok?s++:f++}return{s,f,total:s+f}}
+function render(){
+ for(const team of ["home","away"]){const c=counts(team);$(team+"S").textContent=c.s;$(team+"F").textContent=c.f;$(team+"Total").textContent=c.total;$(team+"A").textContent=(c.total?(c.s/c.total*100):0).toFixed(1)+"%";$(team+"Report").textContent=c.s+"/"+c.total}
+ $("undo").disabled=state.events.length===0;
+}
+function save(){localStorage.setItem("lpc-state",JSON.stringify(state))}
+function load(){try{const x=JSON.parse(localStorage.getItem("lpc-state")||"{}");if(Array.isArray(x.events))state.events=x.events;state.matchName=x.matchName||""}catch(e){}$("matchName").value=state.matchName;render()}
+document.querySelectorAll("[data-team]").forEach(b=>b.addEventListener("click",()=>{state.events.push({team:b.dataset.team,ok:b.dataset.ok==="1",at:Date.now()});render();save();if(navigator.vibrate)navigator.vibrate(12)}));
+$("undo").addEventListener("click",()=>{state.events.pop();render();save()});
+$("reset").addEventListener("click",()=>{if(confirm("Padam semua rekod perlawanan ini?")){state.events=[];render();save()}});
+$("matchName").addEventListener("input",e=>{state.matchName=e.target.value;save()});
+$("copy").addEventListener("click",async()=>{const h=counts("home"),a=counts("away");const label=state.matchName?state.matchName+"\n":"";const msg=label+"HOME: "+h.s+"/"+h.total+" ("+(h.total?h.s/h.total*100:0).toFixed(1)+"%)\nAWAY: "+a.s+"/"+a.total+" ("+(a.total?a.s/a.total*100:0).toFixed(1)+"%)";try{await navigator.clipboard.writeText(msg);$("copy").textContent="LAPORAN DISALIN ✓";setTimeout(()=>$("copy").textContent="SALIN LAPORAN",1800)}catch(e){prompt("Salin laporan ini:",msg)}});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+load();
+</script>
+</body></html>
